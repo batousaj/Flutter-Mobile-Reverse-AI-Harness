@@ -8,6 +8,8 @@ A harness that runs **specialised AI coding agents** against a Flutter codebase.
 
 Claude Code is the default AI agent. Others plug in through a JSON config.
 
+![The desktop app: the whole flow on a sample Flutter app, every step done and guarded](docs/images/pipeline-done.png)
+
 | # | Agent | Skills | What it does |
 |---|---|---|---|
 | 01 | Flutter Developer | `flutter-dev`, `project-profiling` | Explains and changes code; writes the project profile (`init`) |
@@ -54,6 +56,14 @@ python3 run.py ui            # opens a window (pywebview if installed, else a Ch
 ```
 
 The app is React (Vite + TypeScript); `ui/dist` is the built app, so running it needs only Python. To change the UI, see [ui/README.md](ui/README.md).
+
+The screenshots show a sample shop app run with the `mock` provider, so costs are $0.00.
+
+| While a flow runs | Questions between agents |
+|---|---|
+| ![The running step glows; steps not run yet are faded](docs/images/pipeline-running.png) | ![Clicking a question link shows what 04 asked 06 and the answers](docs/images/questions.png) |
+| **Final report** | **WBS and test results in the final report** |
+| ![The final report opened in the app, with downloads](docs/images/final-report.png) | ![WBS with status and remaining effort, then unit test totals](docs/images/final-report-wbs.png) |
 
 - **Pipeline**: the flow as an interactive chart (React Flow), 01 → 06 → 04 → 02 → 03, with the 05 guard result under each step. Orange two-way arcs are the question links (04 ↔ 06, 03 ↔ 04, 03 ↔ 06) with the number of questions asked; they animate while the asking agent runs, and clicking one shows its questions and answers. The step that is running glows; steps that have not run yet are faded. Cards can be dragged; the chart zooms. "Run whole flow" runs every step in order, passes each result to the next step, sets the peers each agent may ask, and guards each step. While the flow runs, the harness keeps the workspaces and the SDK, and cleans them once at the end, also when the flow fails, is stopped, or the app quits.
 - **Step panel**: edit the task, input, model, budget and AI agent; run or stop one step; watch its live log; ask a finished run a question.
