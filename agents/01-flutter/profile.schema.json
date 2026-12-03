@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {"type": "string"},
+    "stack": {"enum": ["flutter"]},
+    "flutter_version_conflict": {"type": "string"},
+    "env": {"type": "object", "additionalProperties": {"type": "string"}},
+    "setup": {"type": "array", "items": {"type": "string"}},
+    "checks": {
+      "type": "object",
+      "properties": {"format": {"type": "string"}, "analyze": {"type": "string"}, "unit_test": {"type": "string"}},
+      "required": ["format", "analyze", "unit_test"]
+    },
+    "integration": {
+      "type": "object",
+      "properties": {
+        "command": {"type": "string"},
+        "device": {"type": "string"},
+        "exclude": {"type": "array", "items": {"type": "object", "properties": {"file": {"type": "string"}, "reason": {"type": "string"}}, "required": ["file", "reason"]}}
+      },
+      "required": ["command", "device", "exclude"]
+    },
+    "build": {
+      "type": "object",
+      "properties": {"ios_simulator": {"type": "string"}, "android": {"type": "string"}, "device": {"type": "string"}},
+      "required": ["ios_simulator", "android", "device"]
+    },
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "open_questions": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["name", "stack", "flutter_version_conflict", "env", "setup", "checks", "integration", "build", "notes", "evidence", "open_questions"]
+}

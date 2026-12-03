@@ -1,0 +1,45 @@
+{
+  "id": "03-integration-test",
+  "name": "Integration Test Engineer",
+  "description": "Prepares a simulator/device, runs integration_test files one by one and diagnoses failures from logs.",
+  "model": "sonnet",
+  "max_turns": 50,
+  "max_budget_usd": 3.0,
+  "timeout_sec": 3600,
+  "workspace": "copy",
+  "skills": [
+    "flutter-integration-testing"
+  ],
+  "allowed_tools": [
+    "Skill",
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash(flutter --version*)",
+    "Edit",
+    "Write",
+    "Bash(flutter test integration_test*)",
+    "Bash(flutter devices*)",
+    "Bash(flutter drive *)",
+    "Bash(xcrun simctl list*)",
+    "Bash(xcrun simctl boot *)",
+    "Bash(open -a Simulator*)",
+    "Bash(adb devices*)",
+    "Bash(git status *)"
+  ],
+  "disallowed_tools": [
+    "Bash(git commit *)",
+    "Bash(git push *)",
+    "Bash(xcrun simctl erase *)",
+    "Bash(xcrun simctl delete *)"
+  ],
+  "default_task": "Run every integration test that the project profile does not exclude, one file at a time, on a simulator. Diagnose each failure. Do not change any file.",
+  "ask": {
+    "can_ask": [
+      "06-screen-inventory",
+      "04-ba-analyst"
+    ],
+    "max_questions": 5,
+    "answer_budget_usd": 0.5
+  }
+}

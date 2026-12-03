@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {"type": "string"},
+    "commands": {"type": "array", "items": {"type": "string"}},
+    "totals": {
+      "type": "object",
+      "properties": {
+        "run": {"type": "integer"}, "passed": {"type": "integer"},
+        "failed": {"type": "integer"}, "skipped": {"type": "integer"}
+      },
+      "required": ["run", "passed", "failed", "skipped"]
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "test": {"type": "string"},
+          "file": {"type": "string"},
+          "category": {"enum": ["bug_in_code", "outdated_test", "flaky", "environment", "unknown"]},
+          "root_cause": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "suggested_fix": {"type": "string"}
+        },
+        "required": ["test", "file", "category", "root_cause", "evidence", "suggested_fix"]
+      }
+    },
+    "tests_written": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"file": {"type": "string"}, "covers": {"type": "string"}, "passes": {"type": "boolean"}},
+        "required": ["file", "covers", "passes"]
+      }
+    },
+    "coverage_gaps": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["summary", "commands", "totals", "failures", "tests_written", "coverage_gaps"]
+}

@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {"type": "string"},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "topic": {"type": "string"},
+          "detail": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["topic", "detail", "evidence"]
+      }
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"path": {"type": "string"}, "change": {"type": "string"}},
+        "required": ["path", "change"]
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "command": {"type": "string"},
+          "exit_code": {"type": "integer"},
+          "passed": {"type": "boolean"}
+        },
+        "required": ["command", "exit_code", "passed"]
+      }
+    },
+    "open_questions": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["summary", "findings", "files_changed", "checks", "open_questions"]
+}

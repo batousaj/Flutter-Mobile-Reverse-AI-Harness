@@ -1,0 +1,142 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "device": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "ios_simulator",
+            "android_emulator",
+            "physical",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "id",
+        "kind"
+      ]
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed",
+              "not_run"
+            ]
+          },
+          "duration_sec": {
+            "type": "number"
+          },
+          "failure_category": {
+            "enum": [
+              "none",
+              "bug_in_code",
+              "outdated_test",
+              "flaky",
+              "environment",
+              "unknown"
+            ]
+          },
+          "root_cause": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "file",
+          "command",
+          "status",
+          "duration_sec",
+          "failure_category",
+          "root_cause",
+          "evidence"
+        ]
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "reason"
+        ]
+      }
+    },
+    "tests_written": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "questions_asked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "answer_summary": {
+            "type": "string"
+          },
+          "how_used": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "question",
+          "answer_summary",
+          "how_used"
+        ]
+      }
+    }
+  },
+  "required": [
+    "summary",
+    "device",
+    "results",
+    "excluded",
+    "tests_written",
+    "questions_asked"
+  ]
+}

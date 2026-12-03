@@ -1,0 +1,5 @@
+{
+  "name": "agent-output-guard",
+  "version": "0.1.0",
+  "description": "Skills for the output guard (validator) agent."
+}

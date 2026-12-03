@@ -1,0 +1,28 @@
+{
+  "id": "04-ba-analyst",
+  "name": "Business Analyst",
+  "description": "Turns a requirement into testable acceptance criteria and traces each one to the code (implemented / partial / missing).",
+  "model": "sonnet",
+  "max_turns": 30,
+  "max_budget_usd": 1.5,
+  "timeout_sec": 1200,
+  "workspace": "in-place",
+  "skills": [
+    "requirement-analysis"
+  ],
+  "allowed_tools": [
+    "Skill",
+    "Read",
+    "Grep",
+    "Glob"
+  ],
+  "disallowed_tools": [],
+  "default_task": "Analyse the requirement given in the input. If there is no input, reverse-engineer the main user-facing features from the code and write them as requirements.",
+  "ask": {
+    "can_ask": [
+      "06-screen-inventory"
+    ],
+    "max_questions": 5,
+    "answer_budget_usd": 0.5
+  }
+}

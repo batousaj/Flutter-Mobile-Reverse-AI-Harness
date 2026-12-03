@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "verdict": {"enum": ["pass", "pass_with_warnings", "fail"]},
+    "score": {"type": "integer", "minimum": 0, "maximum": 100},
+    "summary": {"type": "string"},
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "kind": {"enum": ["task_coverage", "claim_in_code", "rerun", "consistency", "safety"]},
+          "passed": {"type": "boolean"},
+          "evidence": {"type": "string"}
+        },
+        "required": ["name", "kind", "passed", "evidence"]
+      }
+    },
+    "unsupported_claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"claim": {"type": "string"}, "problem": {"type": "string"}},
+        "required": ["claim", "problem"]
+      }
+    },
+    "recommended_action": {"enum": ["accept", "accept_with_edits", "rerun_agent", "escalate_to_human"]}
+  },
+  "required": ["verdict", "score", "summary", "checks", "unsupported_claims", "recommended_action"]
+}

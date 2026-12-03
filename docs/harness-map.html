@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mobile Agent Harness</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; diagrams break out wider in scrollable frames. Blueprint/wiring look: every agent is a box, the harness is the wiring. */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d5dbe3;
+  --wire:#2a6f97; --wire-soft:#e3eff6; --accent:#c2620c; --accent-soft:#fbeee2;
+  --ok:#2f7d4f; --ok-soft:#e4f3ea; --warn:#a46a00; --warn-soft:#fbf1dc; --bad:#b23a3a; --bad-soft:#f8e4e4;
+  --code-bg:#eef1f5;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf1; --muted:#9aa6b5; --line:#2c3743;
+  --wire:#6fb3dc; --wire-soft:#1b2c3a; --accent:#f0954a; --accent-soft:#3a2716;
+  --ok:#6cc792; --ok-soft:#173326; --warn:#e6b450; --warn-soft:#3a2e12; --bad:#ec8080; --bad-soft:#3d1d1d;
+  --code-bg:#1f2833; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf1; --muted:#9aa6b5; --line:#2c3743;
+  --wire:#6fb3dc; --wire-soft:#1b2c3a; --accent:#f0954a; --accent-soft:#3a2716;
+  --ok:#6cc792; --ok-soft:#173326; --warn:#e6b450; --warn-soft:#3a2e12; --bad:#ec8080; --bad-soft:#3d1d1d;
+  --code-bg:#1f2833; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+main{max-width:980px;margin:0 auto}
+.col{max-width:720px}
+header{padding-block:48px 24px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--wire)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:8px 0 12px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.3;margin:56px 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:24px 0 6px}
+p{margin:0 0 12px}
+.lede{font-size:18px;color:var(--muted);max-width:680px}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{background:var(--code-bg);padding:14px 16px;border-radius:8px;overflow-x:auto;font-family:var(--f-mono);font-size:13px;line-height:1.55;margin:0 0 16px}
+.formula{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:var(--f-mono);font-size:15px;margin:18px 0}
+.formula span{padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+.formula .h{border-color:var(--wire);color:var(--wire);background:var(--wire-soft)}
+.frame{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;margin:16px 0 8px}
+.frame svg{display:block;min-width:760px;width:100%;height:auto}
+.cap{font-size:13px;color:var(--muted);margin:0 0 16px}
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;font-family:var(--f-mono);white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.run{background:var(--wire-soft);color:var(--wire)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{font-size:13px;color:var(--muted)}
+.qa{border-left:3px solid var(--wire);background:var(--panel);border-radius:0 10px 10px 0;padding:14px 16px;margin:12px 0}
+.qa .who{font-family:var(--f-mono);font-size:12px;color:var(--wire);margin-bottom:4px}
+.qa.ans{border-left-color:var(--accent)} .qa.ans .who{color:var(--accent)}
+ul{padding-left:20px;margin:0 0 12px} li{margin:4px 0}
+.note{background:var(--accent-soft);border-radius:8px;padding:12px 14px;font-size:15px;margin:12px 0}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+/* svg tokens */
+.s-box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.s-h{fill:var(--wire-soft);stroke:var(--wire);stroke-width:1.5}
+.s-a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.s-ok{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+.s-t{fill:var(--ink);font-family:var(--f-body);font-size:13px}
+.s-tb{fill:var(--ink);font-family:var(--f-body);font-size:14px;font-weight:700}
+.s-m{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+.s-w{stroke:var(--wire);stroke-width:1.6;fill:none}
+.s-wa{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.s-wl{fill:var(--wire);font-family:var(--f-mono);font-size:11px}
+.s-al{fill:var(--accent);font-family:var(--f-mono);font-size:11px}
+.s-zone{fill:none;stroke:var(--wire);stroke-width:1;stroke-dasharray:3 4}
+</style>
+</head>
+<body>
+
+<main>
+<header>
+  <div class="eyebrow">mobile-agent-harness · Claude Code · Flutter</div>
+  <h1>Mobile Agent Harness</h1>
+  <p class="lede">Six agents are six independent Claude Code sessions. The harness is the Python layer around them: it decides which skills each agent loads, what it may do, where it works, what shape its answer takes, and it connects the agents through their saved sessions.</p>
+</header>
+
+<section class="col">
+<h2>1. What a harness is</h2>
+<div class="formula"><span>Agent</span>=<span>Model</span>+<span class="h">Harness</span></div>
+<p>The <b>model</b> (Claude Sonnet, Opus, Haiku) reads, reasons and writes. The <b>harness</b> is everything around the model that lets it do real work: tools, permissions, context, skills, output schema, limits, verification and logging.</p>
+<p>Claude Code is already a harness, built by Anthropic. This tool is <b>a small harness on top of Claude Code</b>: it does not call the API itself, it drives <code>claude -p</code> (non-interactive Claude Code) through command-line flags. Each agent run is its own <code>claude</code> process: it works, returns JSON and exits.</p>
+<p class="note">Rule: anything ordinary code can do with certainty (cloning, running commands, counting, schema checks, counting questions) is left to code. The model only gets the work that needs reasoning: understanding, diagnosing, writing.</p>
+</section>
+
+<h2>2. One agent run, inside out</h2>
+<p class="col">Each box on the left is a file in <code>agents/&lt;id&gt;/</code> or <code>projects/</code>; each arrow is a flag that <code>harness/providers/claude_cli.py</code> passes to <code>claude -p</code>.</p>
+<div class="frame">
+<svg viewBox="0 0 900 430" role="img" aria-label="One agent run: configuration files go into claude -p as flags, the agent works in a cloned workspace and writes results to runs">
+  <defs>
+    <marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--wire)"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+  </defs>
+  <!-- inputs -->
+  <g>
+    <rect class="s-box" x="10" y="14" width="220" height="44" rx="7"/><text class="s-tb" x="22" y="34">role.md</text><text class="s-m" x="22" y="50">role, boundaries</text>
+    <rect class="s-box" x="10" y="68" width="220" height="44" rx="7"/><text class="s-tb" x="22" y="88">skills/*/SKILL.md</text><text class="s-m" x="22" y="104">the agent's own plugin</text>
+    <rect class="s-box" x="10" y="122" width="220" height="44" rx="7"/><text class="s-tb" x="22" y="142">task.md + --task</text><text class="s-m" x="22" y="158">this run's job</text>
+    <rect class="s-box" x="10" y="176" width="220" height="44" rx="7"/><text class="s-tb" x="22" y="196">projects/*.json</text><text class="s-m" x="22" y="212">SDK, flavor, build commands</text>
+    <rect class="s-box" x="10" y="230" width="220" height="44" rx="7"/><text class="s-tb" x="22" y="250">agent.json</text><text class="s-m" x="22" y="266">model, tools, limits, ask</text>
+    <rect class="s-box" x="10" y="284" width="220" height="44" rx="7"/><text class="s-tb" x="22" y="304">output.schema.json</text><text class="s-m" x="22" y="320">required JSON shape</text>
+  </g>
+  <!-- flags -->
+  <path class="s-w" d="M230 36 C290 36 290 150 338 160" marker-end="url(#aw)"/>
+  <path class="s-w" d="M230 90 C285 90 290 170 338 172" marker-end="url(#aw)"/>
+  <path class="s-w" d="M230 144 L338 184" marker-end="url(#aw)"/>
+  <path class="s-w" d="M230 198 L338 196" marker-end="url(#aw)"/>
+  <path class="s-w" d="M230 252 L338 208" marker-end="url(#aw)"/>
+  <path class="s-w" d="M230 306 C290 306 290 230 338 220" marker-end="url(#aw)"/>
+  <text class="s-wl" x="240" y="30">--append-system-prompt-file</text>
+  <text class="s-wl" x="240" y="84">--plugin-dir</text>
+  <text class="s-wl" x="250" y="136">-p "prompt"</text>
+  <text class="s-wl" x="244" y="190">PATH / env</text>
+  <text class="s-wl" x="240" y="262">--allowedTools --model</text>
+  <text class="s-wl" x="240" y="276">--max-turns --max-budget-usd</text>
+  <text class="s-wl" x="240" y="330">--json-schema</text>
+  <!-- center -->
+  <rect class="s-h" x="340" y="130" width="250" height="120" rx="10"/>
+  <text class="s-tb" x="356" y="158">claude -p</text>
+  <text class="s-t" x="356" y="180">Claude Code, non-interactive</text>
+  <text class="s-m" x="356" y="200">--permission-mode dontAsk</text>
+  <text class="s-m" x="356" y="216">--setting-sources project,local</text>
+  <text class="s-m" x="356" y="232">--session-id &lt;uuid&gt;</text>
+  <!-- workspace -->
+  <rect class="s-box" x="340" y="300" width="250" height="70" rx="8"/>
+  <text class="s-tb" x="356" y="324">workspace</text>
+  <text class="s-m" x="356" y="342">runs/&lt;id&gt;/workspace (a clone)</text>
+  <text class="s-m" x="356" y="358">or the source (read-only agents)</text>
+  <path class="s-w" d="M465 250 L465 298" marker-end="url(#aw)"/>
+  <text class="s-wl" x="473" y="280">cwd: read, build, test</text>
+  <!-- outputs -->
+  <rect class="s-ok" x="640" y="60" width="250" height="250" rx="10"/>
+  <text class="s-tb" x="656" y="86">runs/&lt;timestamp&gt;-&lt;agent&gt;/</text>
+  <text class="s-m" x="656" y="112">prompt.md      rendered prompt</text>
+  <text class="s-m" x="656" y="130">command.sh     full command</text>
+  <text class="s-m" x="656" y="148">output.json    schema-shaped result</text>
+  <text class="s-m" x="656" y="166">meta.json      ok, cost, turns,</text>
+  <text class="s-m" x="656" y="182">               session_id, peers</text>
+  <text class="s-m" x="656" y="200">stdout.json    raw result</text>
+  <text class="s-m" x="656" y="218">questions.jsonl questions it asked</text>
+  <text class="s-m" x="656" y="236">answers.jsonl  questions it answered</text>
+  <text class="s-m" x="656" y="254">setup.log      clone, pub get, codegen</text>
+  <text class="s-m" x="656" y="280">~/.claude/projects/…  saved session</text>
+  <path class="s-w" d="M590 190 L638 190" marker-end="url(#aw)"/>
+  <text class="s-wl" x="598" y="182">JSON</text>
+  <!-- guard rails line -->
+  <text class="s-al" x="10" y="370">Refused without asking: any tool outside allowedTools, git commit/push, erasing simulators, export PATH…</text>
+  <text class="s-al" x="10" y="388">Stopped: out of max_turns, over max_budget_usd, past timeout_sec</text>
+  <text class="s-al" x="10" y="406">Kept out of the agent: plugins and skills you installed at user level (Postman…)</text>
+</svg>
+</div>
+<p class="cap">Figure 1. "Setting up an agent" is one <code>claude</code> command line. See it in <code>runs/&lt;id&gt;/command.sh</code>.</p>
+
+<section class="col">
+<h3>Harness techniques in use</h3>
+</section>
+<div class="tbl"><table>
+<thead><tr><th>Technique</th><th>What it does</th><th>In this tool</th></tr></thead>
+<tbody>
+<tr><td>Role</td><td>Who the agent is, what it must not do</td><td><code>role.md</code> → <code>--append-system-prompt-file</code></td></tr>
+<tr><td>Dedicated skills</td><td>Knowledge and procedures, loaded on demand (progressive disclosure)</td><td>each agent is a plugin → <code>--plugin-dir</code></td></tr>
+<tr><td>Skill isolation</td><td>Plugins you installed for yourself stay out of the agent</td><td><code>--setting-sources project,local</code></td></tr>
+<tr><td>Least privilege</td><td>Only listed commands run; everything else is refused</td><td><code>--allowedTools</code>, <code>--permission-mode dontAsk</code></td></tr>
+<tr><td>Output schema</td><td>The result is always schema-valid JSON</td><td><code>--json-schema</code> → <code>structured_output</code></td></tr>
+<tr><td>Limits</td><td>No endless runs, no runaway usage</td><td><code>--max-turns</code>, <code>--max-budget-usd</code>, timeout</td></tr>
+<tr><td>Workspace isolation</td><td>The original source is never changed</td><td>clone into <code>runs/&lt;id&gt;/workspace</code></td></tr>
+<tr><td>Project environment</td><td>The SDK version the project requires</td><td>profile <code>path</code>/<code>env</code> → PATH of setup and agent</td></tr>
+<tr><td>Memory (sessions)</td><td>An agent remembers what it read and can be asked later</td><td><code>--session-id</code>, then <code>--resume --fork-session</code></td></tr>
+<tr><td>Communication</td><td>An agent asks another agent mid-run</td><td><code>run.py ask</code> + the <code>ask</code> block in <code>agent.json</code></td></tr>
+<tr><td>Observability</td><td>What the agent did, what it cost, what was refused</td><td><code>runs/&lt;id&gt;/meta.json</code>, Q&amp;A log, <code>out/</code> report</td></tr>
+<tr><td>Verification</td><td>Don't trust an agent until checked</td><td>schema, exit codes, agent 05 Output Guard</td></tr>
+</tbody></table></div>
+
+<h2>3. The six agents</h2>
+<div class="tbl"><table>
+<thead><tr><th>#</th><th>Agent</th><th>Skill</th><th>Permissions</th><th>May ask</th></tr></thead>
+<tbody>
+<tr><td class="n">01</td><td>Flutter Developer</td><td><code>flutter-dev</code></td><td>read, edit, analyze, codegen</td><td>–</td></tr>
+<tr><td class="n">02</td><td>Unit Test</td><td><code>flutter-unit-testing</code></td><td>read, edit tests, <code>flutter test</code></td><td>–</td></tr>
+<tr><td class="n">03</td><td>Integration Test</td><td><code>flutter-integration-testing</code></td><td>read, edit tests, simulator</td><td>06, 04</td></tr>
+<tr><td class="n">04</td><td>Business Analyst</td><td><code>requirement-analysis</code></td><td>read-only</td><td>06</td></tr>
+<tr><td class="n">05</td><td>Output Guard</td><td><code>output-validation</code></td><td>read-only, re-run tests</td><td>–</td></tr>
+<tr><td class="n">06</td><td>Screen &amp; Feature Inventory</td><td><code>flutter-app-mapping</code>, <code>ui-ux-review</code>, <code>simulator-build</code></td><td>read-only source, simulator build, screenshot</td><td>–</td></tr>
+</tbody></table></div>
+
+<h2>4. How agents connect</h2>
+<section class="col">
+<p>Agents don't talk directly: each one is a process that exits when done. The harness connects them in two ways:</p>
+<ul>
+<li><b>Passing results</b> (blue arrows): <code>--input runs/&lt;id&gt;</code> puts the previous step's <code>output.json</code> into the next step's prompt.</li>
+<li><b>Asking</b> (orange dashed two-way arrows): a running agent calls <code>run.py ask</code>; the harness resumes the other agent's <b>saved session</b>, which answers and exits.</li>
+</ul>
+</section>
+<div class="frame">
+<svg viewBox="0 0 900 420" role="img" aria-label="Flow of the six agents with questions: 04 BA asks 06 Screens; 03 Integration asks 04 BA; 03 Integration asks 06 Screens. 05 Output Guard checks every step, then you review.">
+  <defs>
+    <marker id="bw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--wire)"/></marker>
+    <marker id="ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+  </defs>
+  <path class="s-w" d="M10 16 L46 16" marker-end="url(#bw)"/><text class="s-m" x="54" y="20">result passed on (--input)</text>
+  <path class="s-wa" d="M250 16 L290 16" marker-start="url(#ba)" marker-end="url(#ba)"/><text class="s-m" x="300" y="20">question and answer (run.py ask)</text>
+  <path class="s-wa" d="M466 148 L466 126 L262 126 L262 148" marker-start="url(#ba)" marker-end="url(#ba)"/>
+  <rect x="288" y="117" width="153" height="18" rx="4" fill="var(--panel)"/>
+  <text class="s-al" x="364" y="130" text-anchor="middle">04 BA asks 06 Screens</text>
+  <path class="s-wa" d="M778 148 L778 94 L498 94 L498 148" marker-start="url(#ba)" marker-end="url(#ba)"/>
+  <rect x="548" y="85" width="179" height="18" rx="4" fill="var(--panel)"/>
+  <text class="s-al" x="638" y="98" text-anchor="middle">03 Integration asks 04 BA</text>
+  <path class="s-wa" d="M845 148 L845 62 L214 62 L214 148" marker-start="url(#ba)" marker-end="url(#ba)"/>
+  <rect x="424" y="53" width="212" height="18" rx="4" fill="var(--panel)"/>
+  <text class="s-al" x="530" y="66" text-anchor="middle">03 Integration asks 06 Screens</text>
+  <rect class="s-box" x="10" y="150" width="160" height="78" rx="9"/>
+  <text class="s-tb" x="22" y="174">01 Flutter</text>
+  <text class="s-t" x="22" y="196" style="fill:var(--muted);font-size:12px">lists features</text>
+  <text class="s-t" x="22" y="212" style="fill:var(--muted);font-size:12px">from the source</text>
+  <rect class="s-box" x="190" y="150" width="160" height="78" rx="9"/>
+  <text class="s-tb" x="202" y="174">06 Screens</text>
+  <text class="s-t" x="202" y="196" style="fill:var(--muted);font-size:12px">screens, features,</text>
+  <text class="s-t" x="202" y="212" style="fill:var(--muted);font-size:12px">simulator build</text>
+  <rect class="s-box" x="370" y="150" width="160" height="78" rx="9"/>
+  <text class="s-tb" x="382" y="174">04 BA</text>
+  <text class="s-t" x="382" y="196" style="fill:var(--muted);font-size:12px">requirements, WBS</text>
+  <text class="s-t" x="382" y="212" style="fill:var(--muted);font-size:12px">from 06's list</text>
+  <rect class="s-box" x="550" y="150" width="160" height="78" rx="9"/>
+  <text class="s-tb" x="562" y="174">02 Unit Test</text>
+  <text class="s-t" x="562" y="196" style="fill:var(--muted);font-size:12px">logic tests,</text>
+  <text class="s-t" x="562" y="212" style="fill:var(--muted);font-size:12px">failure stats</text>
+  <rect class="s-box" x="730" y="150" width="160" height="78" rx="9"/>
+  <text class="s-tb" x="742" y="174">03 Integration</text>
+  <text class="s-t" x="742" y="196" style="fill:var(--muted);font-size:12px">builds and drives</text>
+  <text class="s-t" x="742" y="212" style="fill:var(--muted);font-size:12px">the simulator</text>
+  <path class="s-w" d="M170 189 L188 189" marker-end="url(#bw)"/>
+  <path class="s-w" d="M350 189 L368 189" marker-end="url(#bw)"/>
+  <path class="s-w" d="M530 189 L548 189" marker-end="url(#bw)"/>
+  <path class="s-w" d="M710 189 L728 189" marker-end="url(#bw)"/>
+  <path class="s-w" d="M90 228 L90 256" marker-end="url(#bw)"/>
+  <path class="s-w" d="M270 228 L270 256" marker-end="url(#bw)"/>
+  <path class="s-w" d="M450 228 L450 256" marker-end="url(#bw)"/>
+  <path class="s-w" d="M630 228 L630 256" marker-end="url(#bw)"/>
+  <path class="s-w" d="M810 228 L810 256" marker-end="url(#bw)"/>
+  <rect class="s-ok" x="10" y="258" width="880" height="70" rx="9"/>
+  <text class="s-tb" x="24" y="284">05 Output Guard · checks every step</text>
+  <text class="s-t" x="24" y="304" style="fill:var(--muted);font-size:12px">Does the output fit the agent's role? Are its path:line citations real? Do its numbers match a re-run?</text>
+  <text class="s-t" x="24" y="320" style="fill:var(--muted);font-size:12px">Did it use the answers it got from other agents correctly (questions.jsonl)?</text>
+  <path class="s-w" d="M450 328 L450 356" marker-end="url(#bw)"/>
+  <rect class="s-a" x="330" y="358" width="240" height="44" rx="9"/>
+  <text class="s-tb" x="450" y="385" text-anchor="middle">You review and accept</text>
+</svg>
+</div>
+<p class="cap">Figure 2. Target flow. Blue arrows: each result is passed to the next agent with <code>--input</code>. Orange dashed two-way arrows: while it runs, the first agent named on the line asks the second one a question with <code>run.py ask</code>, and the answer comes back on the same line. 01 Flutter and 02 Unit Test neither ask nor answer.</p>
+
+<h3 class="col">How one question travels through the harness</h3>
+<div class="frame">
+<svg viewBox="0 0 900 300" role="img" aria-label="One question: BA calls run.py ask, the harness checks the rules, resumes a fork of 06's session, 06 returns JSON, the harness logs it and returns it to BA">
+  <defs>
+    <marker id="cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--wire)"/></marker>
+  </defs>
+  <rect class="s-h" x="20" y="14" width="190" height="40" rx="7"/><text class="s-tb" x="34" y="39">04 BA (running)</text>
+  <rect class="s-a" x="355" y="14" width="190" height="40" rx="7"/><text class="s-tb" x="369" y="39">harness: run.py ask</text>
+  <rect class="s-h" x="690" y="14" width="190" height="40" rx="7"/><text class="s-tb" x="704" y="39">06 (saved session)</text>
+  <line x1="115" y1="54" x2="115" y2="290" stroke="var(--line)" stroke-width="1.5"/>
+  <line x1="450" y1="54" x2="450" y2="290" stroke="var(--line)" stroke-width="1.5"/>
+  <line x1="785" y1="54" x2="785" y2="290" stroke="var(--line)" stroke-width="1.5"/>
+  <path class="s-w" d="M115 84 L448 84" marker-end="url(#cw)"/><text class="s-wl" x="125" y="78">Bash: python3 run.py ask screen "…?"</text>
+  <text class="s-m" x="460" y="108">check: in can_ask? questions left?</text>
+  <text class="s-m" x="460" y="124">not itself answering?</text>
+  <path class="s-w" d="M450 148 L783 148" marker-end="url(#cw)"/><text class="s-wl" x="460" y="142">claude --resume &lt;id&gt; --fork-session</text>
+  <text class="s-m" x="560" y="166">read-only · max 15 turns · $0.5</text>
+  <path class="s-w" d="M785 200 L452 200" marker-end="url(#cw)"/><text class="s-wl" x="560" y="194">{answer, evidence, confidence}</text>
+  <text class="s-m" x="460" y="222">log questions.jsonl + answers.jsonl</text>
+  <path class="s-w" d="M450 254 L117 254" marker-end="url(#cw)"/><text class="s-wl" x="200" y="248">JSON printed on the Bash command's stdout</text>
+  <text class="s-m" x="125" y="278">BA uses the answer, records it in questions_asked</text>
+</svg>
+</div>
+<p class="cap">Figure 3. 06 answers on a <b>copy</b> of its session (<code>--fork-session</code>): it remembers the code it read so it answers fast, and the original session stays clean for the next question.</p>
+
+<section class="col">
+<h2>5. Four layers of output assurance</h2>
+</section>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>Who checks</th><th>What is checked</th></tr></thead>
+<tbody>
+<tr><td>1. Structure</td><td>Claude Code CLI</td><td>Schema-valid JSON: all fields, right types, valid enums</td></tr>
+<tr><td>2. Execution</td><td>Harness (Python)</td><td>finished or failed, out of turns or budget, which tools were refused</td></tr>
+<tr><td>3. Content</td><td>05 Output Guard</td><td>task fully answered? <code>path:line</code> real? numbers match a re-run? stayed in role?</td></tr>
+<tr><td>4. Decision</td><td>You</td><td>accept or not, guided by <code>recommended_action</code></td></tr>
+</tbody></table></div>
+
+<section class="col">
+<h2>6. After each run: log and report</h2>
+<p>The harness keeps two things apart: the <b>raw log</b> for auditing and the <b>report</b> for people. The report is written automatically when an agent finishes, and can be rebuilt any time with <code>python3 run.py report --all</code>.</p>
+</section>
+<div class="frame">
+<svg viewBox="0 0 900 250" role="img" aria-label="After a run: claude -p logs into runs, harness/reporting/html_report.py reads the log and writes the report into out">
+  <defs><marker id="dw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--wire)"/></marker></defs>
+  <rect class="s-h" x="10" y="90" width="170" height="60" rx="9"/><text class="s-tb" x="26" y="116">claude -p</text><text class="s-m" x="26" y="134">agent finished</text>
+  <rect class="s-box" x="250" y="30" width="270" height="190" rx="9"/>
+  <text class="s-tb" x="266" y="56">runs/&lt;timestamp&gt;-&lt;agent&gt;/</text>
+  <text class="s-m" x="266" y="78">raw log, not committed</text>
+  <text class="s-m" x="266" y="104">prompt.md · command.sh</text>
+  <text class="s-m" x="266" y="122">meta.json · stdout.json</text>
+  <text class="s-m" x="266" y="140">output.json · questions.jsonl</text>
+  <text class="s-m" x="266" y="158">workspace/ (a clone)</text>
+  <text class="s-m" x="266" y="176">  build/harness/screens/*.png</text>
+  <rect class="s-ok" x="610" y="30" width="280" height="190" rx="9"/>
+  <text class="s-tb" x="626" y="56">out/</text>
+  <text class="s-m" x="626" y="78">for people</text>
+  <text class="s-m" x="626" y="104">index.html        all reports</text>
+  <text class="s-m" x="626" y="122">&lt;project&gt;/&lt;run-id&gt;/</text>
+  <text class="s-m" x="626" y="140">  report.html     one page</text>
+  <text class="s-m" x="626" y="158">  output.json     result</text>
+  <text class="s-m" x="626" y="176">  screens/*.png   screenshots</text>
+  <path class="s-w" d="M180 120 L248 120" marker-end="url(#dw)"/>
+  <path class="s-w" d="M520 120 L608 120" marker-end="url(#dw)"/>
+  <text class="s-wl" x="528" y="112">reporting</text>
+</svg>
+</div>
+<p class="cap">Figure 4. <code>harness/reporting/html_report.py</code> walks each agent's <code>output.json</code> and builds the tables itself, so a new agent with a new schema gets a report with no extra code. Screenshots are only taken from the clone, never from the original source.</p>
+<section class="col">
+<p>A report holds: the task, status, model, skills, turns, duration, estimated cost, summary, each part of the output as a table, questions asked to other agents with their answers, and commands the harness refused.</p>
+</section>
+
+<footer>Costs are <b>API-price estimates</b> reported by Claude Code. When Claude Code is logged in with a claude.ai plan, runs count against the plan's usage limits rather than being billed per run.</footer>
+</main>
+</body>
+</html>

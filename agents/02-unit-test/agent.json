@@ -1,0 +1,32 @@
+{
+  "id": "02-unit-test",
+  "name": "Unit Test Engineer",
+  "description": "Runs unit/widget tests, diagnoses every failure, and writes missing tests when asked.",
+  "model": "sonnet",
+  "max_turns": 40,
+  "max_budget_usd": 2.0,
+  "timeout_sec": 2400,
+  "workspace": "copy",
+  "skills": [
+    "flutter-unit-testing"
+  ],
+  "allowed_tools": [
+    "Skill",
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash(flutter --version*)",
+    "Edit",
+    "Write",
+    "Bash(flutter test *)",
+    "Bash(dart analyze *)",
+    "Bash(dart format *)",
+    "Bash(git diff *)",
+    "Bash(git status *)"
+  ],
+  "disallowed_tools": [
+    "Bash(git commit *)",
+    "Bash(git push *)"
+  ],
+  "default_task": "Run the whole unit and widget test suite once. Diagnose every failing test (root cause with path:line). Do not change any file."
+}

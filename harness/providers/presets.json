@@ -1,0 +1,138 @@
+{
+  "_doc": "Built-in provider configs. Override any of them, or add your own, under \"providers\" in harness.local.json (same keys). Keys are documented in harness/providers/cli.py. \"verified\": true means it was run end to end with this harness; unverified presets follow each tool's documented non-interactive mode but flags change between versions, so check `<tool> --help` and run `python3 run.py setup --test <name>` before relying on one.",
+
+  "claude-code": {
+    "kind": "claude-code",
+    "label": "Claude Code (native: plugins, schema, permissions, budget, sessions)",
+    "binary": "claude",
+    "verified": true
+  },
+
+  "mock": {
+    "kind": "mock",
+    "label": "Mock (no AI, free): schema-valid sample answers from agents/<id>/mock.json or the schema",
+    "verified": true
+  },
+
+  "claude-generic": {
+    "kind": "cli",
+    "label": "Claude Code driven as a generic CLI (reference config for writing your own)",
+    "binary": "claude",
+    "verified": true,
+    "command": ["claude", "--setting-sources", "project,local", "--permission-mode", "dontAsk"],
+    "prompt": {"via": "arg", "args": ["-p", "{prompt}"]},
+    "system_prompt": {"via": "prepend"},
+    "model": {"args": ["--model", "{model}"], "map": {"sonnet": "sonnet", "opus": "opus", "haiku": "haiku"}},
+    "permissions": {"allowed_tools_args": ["--allowedTools", "{allowed_tools}"],
+                    "disallowed_tools_args": ["--disallowedTools", "{disallowed_tools}"]},
+    "budget": {"args": ["--max-budget-usd", "{budget}"]},
+    "max_turns": {"args": ["--max-turns", "{max_turns}"]},
+    "add_dir": {"args": ["--add-dir", "{dir}"]},
+    "session": {"new_args": ["--session-id", "{session_id}"], "resume_args": ["--resume", "{resume_id}", "--fork-session"],
+                "id_path": "session_id"},
+    "output": {"format": "json", "args": ["--output-format", "json"], "text_path": "result",
+               "cost_path": "total_cost_usd", "turns_path": "num_turns", "error_path": "is_error",
+               "denials_path": "permission_denials"}
+  },
+
+  "codex": {
+    "kind": "cli",
+    "label": "OpenAI Codex CLI (codex exec)",
+    "binary": "codex",
+    "verified": false,
+    "docs": "https://github.com/openai/codex",
+    "command": ["codex", "exec", "--skip-git-repo-check"],
+    "prompt": {"via": "arg", "args": ["{prompt}"]},
+    "system_prompt": {"via": "prepend"},
+    "model": {"args": ["--model", "{model}"], "map": {"sonnet": null, "opus": null, "haiku": null}},
+    "schema": {"args": ["--output-schema", "{schema_file}"]},
+    "permissions": {"read_only": ["--sandbox", "read-only"], "write": ["--sandbox", "workspace-write"]},
+    "output": {"format": "text", "args": ["--output-last-message", "{last_message_file}"],
+               "from_file": "{last_message_file}"}
+  },
+
+  "gemini": {
+    "kind": "cli",
+    "label": "Google Gemini CLI (gemini -p)",
+    "binary": "gemini",
+    "verified": false,
+    "docs": "https://github.com/google-gemini/gemini-cli",
+    "command": ["gemini"],
+    "prompt": {"via": "arg", "args": ["-p", "{prompt}"]},
+    "system_prompt": {"via": "prepend"},
+    "model": {"args": ["-m", "{model}"], "map": {"sonnet": null, "opus": null, "haiku": null}},
+    "permissions": {"write": ["--yolo"]},
+    "add_dir": {"args": ["--include-directories", "{dir}"]},
+    "output": {"format": "json", "args": ["--output-format", "json"], "text_path": "response"}
+  },
+
+  "qwen": {
+    "kind": "cli",
+    "label": "Qwen Code (qwen -p, Gemini CLI fork)",
+    "binary": "qwen",
+    "verified": false,
+    "command": ["qwen"],
+    "prompt": {"via": "arg", "args": ["-p", "{prompt}"]},
+    "system_prompt": {"via": "prepend"},
+    "model": {"args": ["-m", "{model}"], "map": {"sonnet": null, "opus": null, "haiku": null}},
+    "permissions": {"write": ["--yolo"]},
+    "output": {"format": "text"}
+  },
+
+  "copilot": {
+    "kind": "cli",
+    "label": "GitHub Copilot CLI (copilot -p)",
+    "binary": "copilot",
+    "verified": false,
+    "docs": "https://docs.github.com/copilot/how-tos/use-copilot-agents/use-copilot-cli",
+    "command": ["copilot"],
+    "prompt": {"via": "arg", "args": ["-p", "{prompt}"]},
+    "system_prompt": {"via": "prepend"},
+    "model": {"args": ["--model", "{model}"], "map": {"sonnet": null, "opus": null, "haiku": null}},
+    "permissions": {"write": ["--allow-all-tools", "--deny-tool", "shell(git push)", "--deny-tool", "shell(git commit)"]},
+    "add_dir": {"args": ["--add-dir", "{dir}"]},
+    "output": {"format": "text"}
+  },
+
+  "cursor": {
+    "kind": "cli",
+    "label": "Cursor Agent CLI (cursor-agent -p)",
+    "binary": "cursor-agent",
+    "verified": false,
+    "docs": "https://docs.cursor.com/en/cli/overview",
+    "command": ["cursor-agent"],
+    "prompt": {"via": "arg", "args": ["-p", "{prompt}"]},
+    "system_prompt": {"via": "prepend"},
+    "model": {"args": ["--model", "{model}"], "map": {"sonnet": null, "opus": null, "haiku": null}},
+    "permissions": {"write": ["--force"]},
+    "output": {"format": "json", "args": ["--output-format", "json"], "text_path": "result",
+               "error_path": "is_error"}
+  },
+
+  "opencode": {
+    "kind": "cli",
+    "label": "OpenCode (opencode run)",
+    "binary": "opencode",
+    "verified": false,
+    "docs": "https://opencode.ai/docs/cli/",
+    "command": ["opencode", "run"],
+    "prompt": {"via": "arg", "args": ["{prompt}"]},
+    "system_prompt": {"via": "prepend"},
+    "model": {"args": ["--model", "{model}"], "map": {"sonnet": null, "opus": null, "haiku": null}},
+    "output": {"format": "text"}
+  },
+
+  "aider": {
+    "kind": "cli",
+    "label": "Aider (aider --message)",
+    "binary": "aider",
+    "verified": false,
+    "docs": "https://aider.chat/docs/scripting.html",
+    "command": ["aider", "--yes-always", "--no-auto-commits", "--no-pretty", "--no-stream"],
+    "prompt": {"via": "arg", "args": ["--message", "{prompt}"]},
+    "system_prompt": {"via": "prepend"},
+    "model": {"args": ["--model", "{model}"], "map": {"sonnet": null, "opus": null, "haiku": null}},
+    "permissions": {"read_only": ["--dry-run"]},
+    "output": {"format": "text"}
+  }
+}

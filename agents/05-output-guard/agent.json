@@ -1,0 +1,17 @@
+{
+  "id": "05-output-guard",
+  "name": "Output Guard",
+  "description": "Checks another agent's run: did it answer the task, are its claims true in the code, do the numbers match a re-run.",
+  "model": "sonnet",
+  "max_turns": 30,
+  "max_budget_usd": 1.5,
+  "timeout_sec": 1800,
+  "workspace": "from-input",
+  "skills": ["output-validation"],
+  "allowed_tools": [
+    "Skill", "Read", "Grep", "Glob",
+    "Bash(flutter test *)", "Bash(dart analyze *)", "Bash(git diff *)", "Bash(git status *)"
+  ],
+  "disallowed_tools": ["Edit", "Write", "Bash(git commit *)", "Bash(git push *)"],
+  "default_task": "Validate the output of the previous agent run given in the input."
+}

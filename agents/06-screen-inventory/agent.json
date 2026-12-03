@@ -1,0 +1,50 @@
+{
+  "id": "06-screen-inventory",
+  "name": "Screen & Feature Inventory",
+  "description": "Reads the whole source and lists every screen and feature (routes, entry points, UI states, UX notes), then builds the app for a simulator to confirm it compiles and captures the launch screen.",
+  "model": "sonnet",
+  "max_turns": 60,
+  "max_budget_usd": 3.0,
+  "timeout_sec": 3600,
+  "workspace": "copy",
+  "skills": [
+    "flutter-app-mapping",
+    "ui-ux-review",
+    "simulator-build"
+  ],
+  "allowed_tools": [
+    "Skill",
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash(flutter --version*)",
+    "Bash(flutter devices*)",
+    "Bash(flutter build ios --simulator*)",
+    "Bash(flutter build apk --debug*)",
+    "Bash(xcrun simctl list*)",
+    "Bash(xcrun simctl boot *)",
+    "Bash(xcrun simctl install * build/*)",
+    "Bash(xcrun simctl launch *)",
+    "Bash(xcrun simctl terminate *)",
+    "Bash(xcrun simctl io * screenshot build/harness/*)",
+    "Bash(open -a Simulator*)",
+    "Bash(adb devices*)",
+    "Bash(adb install -r build/*)",
+    "Bash(adb shell am start *)",
+    "Bash(adb exec-out screencap -p > build/harness/*)",
+    "Bash(mkdir -p build/harness*)",
+    "Bash(sleep *)",
+    "Bash(git status *)"
+  ],
+  "disallowed_tools": [
+    "Edit",
+    "Write",
+    "Bash(git commit *)",
+    "Bash(git push *)",
+    "Bash(flutter pub upgrade *)",
+    "Bash(xcrun simctl erase *)",
+    "Bash(xcrun simctl delete *)",
+    "Bash(xcrun simctl uninstall *)"
+  ],
+  "default_task": "List every screen and every user-facing feature in this Flutter app, with route, entry points, states and UX notes. Then build the app for an iOS simulator (or Android emulator if no iOS simulator exists), install it, launch it and screenshot the first screen. Do not change any source file."
+}

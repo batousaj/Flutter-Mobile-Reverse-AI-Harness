@@ -1,0 +1,124 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {"type": "string"},
+    "app": {
+      "type": "object",
+      "properties": {
+        "entry_points": {"type": "array", "items": {"type": "string"}},
+        "router": {"type": "string"},
+        "state_management": {"type": "string"},
+        "flavors": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["entry_points", "router", "state_management", "flavors"]
+    },
+    "tech_stack": {
+      "type": "object",
+      "description": "Technologies the app uses, from pubspec.yaml, pubspec.lock and the platform folders.",
+      "properties": {
+        "flutter_version": {"type": "string"},
+        "dart_sdk": {"type": "string"},
+        "platforms": {"type": "array", "items": {"type": "string"}},
+        "architecture": {"type": "string"},
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string"},
+              "version": {"type": "string"},
+              "category": {"enum": ["state_management", "routing", "networking", "storage", "auth", "ui", "analytics", "firebase", "di", "codegen", "testing", "other"]},
+              "purpose": {"type": "string"}
+            },
+            "required": ["name", "version", "category", "purpose"]
+          }
+        },
+        "backend_services": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["flutter_version", "dart_sdk", "platforms", "architecture", "packages", "backend_services"]
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "kind": {"enum": ["page", "tab", "dialog", "bottom_sheet"]},
+          "route": {"type": ["string", "null"]},
+          "widget": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "feature_ids": {"type": "array", "items": {"type": "string"}},
+          "entry_points": {"type": "array", "items": {"type": "string"}},
+          "navigates_to": {"type": "array", "items": {"type": "string"}},
+          "guards": {"type": "array", "items": {"type": "string"}},
+          "ui_states": {
+            "type": "array",
+            "items": {"enum": ["loading", "empty", "error", "offline", "success", "permission_denied", "unauthenticated"]}
+          },
+          "description": {"type": "string"},
+          "orphan": {"type": "boolean"}
+        },
+        "required": ["id", "name", "kind", "route", "widget", "evidence", "feature_ids", "entry_points", "navigates_to", "ui_states", "description", "orphan"]
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "description": {"type": "string"},
+          "screen_ids": {"type": "array", "items": {"type": "string"}},
+          "user_actions": {"type": "array", "items": {"type": "string"}},
+          "dependencies": {"type": "array", "items": {"type": "string"}},
+          "status": {"enum": ["complete", "partial", "stub", "unknown"]},
+          "evidence": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["id", "name", "description", "screen_ids", "user_actions", "dependencies", "status", "evidence"]
+      }
+    },
+    "ux_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "screen_id": {"type": "string"},
+          "category": {"enum": ["ui_state", "navigation", "feedback", "form", "consistency", "accessibility", "platform", "performance"]},
+          "severity": {"enum": ["high", "medium", "low"]},
+          "finding": {"type": "string"},
+          "evidence": {"type": "string"},
+          "suggestion": {"type": "string"}
+        },
+        "required": ["screen_id", "category", "severity", "finding", "evidence", "suggestion"]
+      }
+    },
+    "build": {
+      "type": "object",
+      "properties": {
+        "platform": {"enum": ["ios_simulator", "android_emulator", "none"]},
+        "device": {"type": "string"},
+        "command": {"type": "string"},
+        "exit_code": {"type": ["integer", "null"]},
+        "duration_sec": {"type": ["number", "null"]},
+        "status": {"enum": ["passed", "failed", "not_run"]},
+        "error_category": {"enum": ["none", "signing", "pods", "codegen", "flavor_config", "dart_compile", "environment", "other"]},
+        "error": {"type": "string"},
+        "artifact": {"type": "string"},
+        "launched": {"type": "boolean"},
+        "screenshots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"path": {"type": "string"}, "screen_id": {"type": "string"}, "shows": {"type": "string"}},
+            "required": ["path", "shows"]
+          }
+        }
+      },
+      "required": ["platform", "device", "command", "exit_code", "status", "error_category", "error", "launched", "screenshots"]
+    },
+    "open_questions": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["summary", "app", "tech_stack", "screens", "features", "ux_findings", "build", "open_questions"]
+}

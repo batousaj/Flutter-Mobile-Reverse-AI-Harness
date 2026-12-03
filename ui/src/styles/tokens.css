@@ -1,0 +1,11 @@
+/* One theme: dark navy. */
+:root {
+  --bg: #0a1120; --panel: #101a2e; --side: #0c1527; --ink: #e4ecf7; --muted: #8798b3; --line: #1f2e4a;
+  --wire: #4fa8ef; --wire-soft: #13284a; --accent: #f29a4e; --accent-soft: #3a2714;
+  --ok: #5fcf8f; --ok-soft: #10301f; --warn: #e8b64f; --warn-soft: #362a10; --bad: #f07f7f; --bad-soft: #3b1a1d;
+  --code-bg: #0d1628; --sel: #172742; --on-wire: #06101f; --graph-bg: #0b1324; --dot: #1b2a45;
+  --glow: rgba(79, 168, 239, 0.55);
+  --f-body: system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+  --f-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}

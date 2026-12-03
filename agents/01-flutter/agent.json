@@ -1,0 +1,37 @@
+{
+  "id": "01-flutter",
+  "name": "Flutter Developer",
+  "description": "Reads, explains and changes Flutter/Dart code following the project's own conventions; also writes the harness project profile (run.py init).",
+  "model": "sonnet",
+  "max_turns": 40,
+  "max_budget_usd": 2.0,
+  "timeout_sec": 1800,
+  "workspace": "copy",
+  "skills": [
+    "flutter-dev",
+    "project-profiling"
+  ],
+  "allowed_tools": [
+    "Skill",
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash(flutter --version*)",
+    "Edit",
+    "Write",
+    "Bash(flutter analyze *)",
+    "Bash(dart analyze *)",
+    "Bash(dart format *)",
+    "Bash(flutter pub get)",
+    "Bash(dart run build_runner *)",
+    "Bash(git diff *)",
+    "Bash(git status *)",
+    "Bash(git log *)"
+  ],
+  "disallowed_tools": [
+    "Bash(git commit *)",
+    "Bash(git push *)",
+    "Bash(flutter pub upgrade *)"
+  ],
+  "default_task": "Explain the architecture of this Flutter project: layers, state management, routing, data flow, and where a new feature should be added. Do not change any file."
+}

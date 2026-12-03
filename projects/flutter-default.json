@@ -1,0 +1,23 @@
+{
+  "name": "flutter-default",
+  "stack": "flutter",
+  "setup": [
+    "flutter pub get"
+  ],
+  "checks": {
+    "format": "dart format --output=none --set-exit-if-changed .",
+    "analyze": "flutter analyze",
+    "unit_test": "flutter test"
+  },
+  "integration": {
+    "command": "flutter test {file} -d {device}",
+    "device": "",
+    "exclude": []
+  },
+  "build": {
+    "ios_simulator": "flutter build ios --simulator --debug",
+    "android": "flutter build apk --debug",
+    "device": ""
+  },
+  "notes": []
+}
